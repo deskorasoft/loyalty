@@ -1,0 +1,49 @@
+# نشر تلقائي على GitHub Pages عند كل Push على main
+# + يحدّث رقم الإصدار ورقم كاش الـ Service Worker تلقائيًا (التاريخ + رقم الـ commit)
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:   # تشغيل يدوي من تبويب Actions
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Build (stamp version)
+        run: |
+          VERSION="$(date -u +%Y.%m.%d)-${GITHUB_SHA::7}"
+          mkdir _site
+          cp index.html app.js styles.css sw.js manifest.json mascot.png icon-192.png icon-512.png *.woff2 _site/
+          sed -i "s/^const APP_VERSION = '[^']*';/const APP_VERSION = '${VERSION}';/" _site/app.js
+          sed -i "s/^const CACHE = '[^']*';/const CACHE = 'loyalty-${VERSION}';/" _site/sw.js
+          # فشل البناء لو التعديل ما اتطبقش (عشان ما ننشر نسخة بنفس الإصدار القديم)
+          grep -q "APP_VERSION = '${VERSION}'" _site/app.js
+          grep -q "CACHE = 'loyalty-${VERSION}'" _site/sw.js
+          echo "Version: ${VERSION}"
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

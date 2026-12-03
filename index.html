@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <!-- موبايل: ملء الشاشة مع دعم النوتش، وبدون منع التكبير (إمكانية وصول) -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="نظام الولاء للعملاء — نظام ولاء عام لأي متجر: تتبّع مشتريات العملاء، النقاط، والهدايا.">
+    <meta name="theme-color" content="#1d4ed8">
+    <meta name="color-scheme" content="light dark">
+    <meta name="referrer" content="no-referrer">
+    <!-- تشغيل كتطبيق ويب على الموبايل -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="نظام الولاء">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <link rel="icon" type="image/png" href="icon-192.png">
+    <title>نظام الولاء للعملاء</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- مكان التنبيهات -->
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+    <!-- شريط التحديث: يظهر عند وصول نسخة جديدة من التطبيق -->
+    <div class="update-banner" id="updateBanner" role="status">
+        <span data-i18n="updateMsg">✨ وصل تحديث جديد للتطبيق</span>
+        <button type="button" id="btnUpdateNow" data-i18n="updateNow">تحديث الآن</button>
+    </div>
+
+    <header class="header-container">
+        <!-- أزرار أعلى الهيدر: اللغة فوق، الوضع الداكن/الفاتح تحتها -->
+        <div class="header-actions">
+            <button type="button" class="lang-btn" id="langBtn" aria-label="Switch to English">
+                <span aria-hidden="true">🌐</span><span class="lang-label" id="langLabel">EN</span>
+            </button>
+            <button type="button" class="theme-btn" id="themeBtn" aria-label="الوضع الداكن">
+                <span id="themeIcon" aria-hidden="true">🌙</span>
+            </button>
+            <button type="button" class="help-btn" id="btnHelp" aria-label="تعليمات الاستخدام">
+                <span aria-hidden="true" id="helpIco">؟</span>
+            </button>
+        </div>
+        <!-- صورة هيدر اختيارية: ضع ملف header.png بجانب الصفحة وستظهر بدل التصميم -->
+        <img class="header-photo" id="headerPhoto" src="header.png" alt="نظام الولاء للعملاء">
+
+        <div class="header-fallback" id="headerFallback">
+            <div class="dog-mascot">
+                <img id="dogImg" src="mascot.png" alt="ماسكوت نظام الولاء">
+            </div>
+            <div class="header-text">
+                <h1 data-i18n="appName">نظام الولاء للعملاء</h1>
+                <p data-i18n="subtitle">برنامج الولاء والمكافآت</p>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- إحصائيات سريعة -->
+        <section class="stats-row" aria-label="إحصائيات المتجر">
+            <div class="stat-card stat-customers">
+                <div class="stat-icon">👥</div>
+                <div class="stat-value" id="statCustomers">0</div>
+                <div class="stat-label" data-i18n="statCustomers">عميل</div>
+            </div>
+            <div class="stat-card stat-sales">
+                <div class="stat-icon">💰</div>
+                <div class="stat-value" id="statSales">0</div>
+                <div class="stat-label" data-i18n="statSales">إجمالي المبيعات (ج.م)</div>
+            </div>
+            <div class="stat-card stat-gifts">
+                <div class="stat-icon">🎁</div>
+                <div class="stat-value" id="statGifts">0</div>
+                <div class="stat-label" data-i18n="statGifts">هدية تم استلامها</div>
+            </div>
+        </section>
+
+        <div class="settings-bar">
+            <button type="button" class="btn-target" id="btnSettings">⚙️ <span data-i18n="btnTarget">الهدف</span></button>
+            <button type="button" class="btn-excel" id="btnExportExcel">📊 <span data-i18n="btnExcel">إكسيل</span></button>
+            <button type="button" class="btn-backup" id="btnExportData">⬇️ <span data-i18n="btnBackup">نسخة أمان</span></button>
+            <input type="file" id="importFile" class="file-input-hidden" accept=".json,application/json">
+            <button type="button" class="btn-restore" id="btnImportData">⬆️ <span data-i18n="btnRestore">استرجاع</span></button>
+            <button type="button" class="btn-bulk" id="btnBulkMessage">📣 <span data-i18n="btnBulk">رسالة جماعية</span></button>
+            <button type="button" class="btn-sales" id="btnSales">💰 <span data-i18n="btnSales">المبيعات</span></button>
+        </div>
+
+        <div class="search-row">
+            <div class="search-box">
+                <input type="search" id="searchInput" placeholder="ابحث بالكود أو الاسم..." data-i18n-placeholder="searchPh" autocomplete="off" aria-label="بحث عن عميل">
+                <span class="search-icon">🔍</span>
+                <button type="button" class="search-clear" id="searchClear" aria-label="مسح البحث">✕</button>
+            </div>
+            <div class="sort-box">
+                <button type="button" class="sort-btn" id="sortBtn" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="sort-ico" aria-hidden="true">⇅</span>
+                    <span id="sortLabel">الأحدث</span>
+                    <span class="sort-caret" aria-hidden="true">▾</span>
+                </button>
+                <ul class="sort-menu" id="sortMenu" role="listbox" hidden>
+                    <li role="option" data-sort="newest" aria-selected="true"><span class="opt-ico" aria-hidden="true">🕐</span><span data-i18n="sortNewest">الأحدث</span><span class="opt-check" aria-hidden="true">✓</span></li>
+                    <li role="option" data-sort="highest" aria-selected="false"><span class="opt-ico" aria-hidden="true">⭐</span><span data-i18n="sortHighest">الأكثر شراءً</span><span class="opt-check" aria-hidden="true">✓</span></li>
+                    <li role="option" data-sort="lowest" aria-selected="false"><span class="opt-ico" aria-hidden="true">📉</span><span data-i18n="sortLowest">الأقل شراءً</span><span class="opt-check" aria-hidden="true">✓</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <button type="button" class="btn-main" id="btnNewCustomer">
+            <span class="btn-ico">🎁</span> <span data-i18n="btnNewCustomer">إضافة عميل جديد</span>
+        </button>
+
+        <div id="customersList"></div>
+
+        <p class="app-footer"><span data-i18n="appName">نظام الولاء للعملاء</span> 🎁 • <span data-i18n="version">الإصدار</span> <span id="appVersion">1.24</span></p>
+    </main>
+
+    <!-- النوافذ المنبثقة -->
+    <div class="modal-overlay" id="modalNewCustomer" role="dialog" aria-modal="true" aria-labelledby="titleNewCustomer">
+        <div class="modal-content">
+            <div class="modal-title" id="titleNewCustomer" data-i18n="modalNewCustomer">عميل جديد 🎁</div>
+            <div style="margin-bottom: 20px; font-weight: 900; color: var(--secondary); font-size: 18px;">
+                <span data-i18n="codeLabel">الكود:</span> <span id="newCodeDisplay" style="background: var(--teal-deep); color: #fff; padding: 4px 12px; border-radius: 8px;"></span>
+            </div>
+            <input type="text" id="newCustomerName" class="modal-input" placeholder="اسم العميل..." data-i18n-placeholder="namePh" maxlength="40" autocomplete="off">
+            <label class="modal-field-label" for="newCustomerPhone" data-i18n="phoneLabel">رقم التليفون (اختياري):</label>
+            <input type="tel" id="newCustomerPhone" class="modal-input phone-input" placeholder="01xxxxxxxxx" data-i18n-placeholder="phonePh" inputmode="tel" maxlength="15" autocomplete="off">
+            <div class="modal-btns">
+                <button type="button" class="modal-btn modal-confirm" id="btnConfirmNewCustomer" data-i18n="save">حفظ</button>
+                <button type="button" class="modal-btn modal-cancel" data-close="modalNewCustomer" data-i18n="cancel">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalAddPurchase" role="dialog" aria-modal="true" aria-labelledby="titleAddPurchase">
+        <div class="modal-content">
+            <div class="modal-title" id="titleAddPurchase" data-i18n="modalAddPurchase">إضافة مشتريات 🛒</div>
+            <div style="margin-bottom: 20px; font-weight: 700; color: var(--text-muted);"><span data-i18n="customerLabel">العميل:</span> <span id="purchaseCustomerName" style="color: var(--primary-dark); font-size: 18px; font-weight: 900;"></span></div>
+            <input type="text" id="purchaseAmount" class="modal-input" placeholder="مبلغ المشتريات (ج.م)..." data-i18n-placeholder="amountPh" inputmode="decimal" min="0" step="any">
+            <div class="modal-btns">
+                <button type="button" class="modal-btn modal-confirm" id="btnConfirmAddPurchase" data-i18n="add">إضافة</button>
+                <button type="button" class="modal-btn modal-cancel" data-close="modalAddPurchase" data-i18n="cancel">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalEditCustomer" role="dialog" aria-modal="true" aria-labelledby="titleEditCustomer">
+        <div class="modal-content">
+            <div class="modal-title" id="titleEditCustomer" data-i18n="modalEditCustomer">تعديل العميل ✏️</div>
+            <input type="text" id="editCustomerName" class="modal-input" placeholder="اسم العميل..." data-i18n-placeholder="namePh" maxlength="40" autocomplete="off">
+            <label class="modal-field-label" for="editCustomerPhone" data-i18n="phoneLabel">رقم التليفون (اختياري):</label>
+            <input type="tel" id="editCustomerPhone" class="modal-input phone-input" placeholder="01xxxxxxxxx" data-i18n-placeholder="phonePh" inputmode="tel" maxlength="15" autocomplete="off">
+            <div class="modal-btns">
+                <button type="button" class="modal-btn modal-confirm" id="btnConfirmEditCustomer" data-i18n="save">حفظ</button>
+                <button type="button" class="modal-btn modal-cancel" data-close="modalEditCustomer" data-i18n="cancel">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalSettings" role="dialog" aria-modal="true" aria-labelledby="titleSettings">
+        <div class="modal-content">
+            <div class="modal-title" id="titleSettings" data-i18n="modalSettings">إعدادات المتجر ⚙️</div>
+            <label class="modal-field-label" for="targetAmountInput" data-i18n="targetLabel">قيمة الهدف للهدية (ج.م):</label>
+            <input type="text" id="targetAmountInput" class="modal-input" placeholder="مثلاً: 1000" data-i18n-placeholder="targetPh" inputmode="decimal" min="0" step="any">
+            <div class="modal-btns">
+                <button type="button" class="modal-btn modal-confirm" id="btnConfirmSettings" data-i18n="save">حفظ</button>
+                <button type="button" class="modal-btn modal-cancel" data-close="modalSettings" data-i18n="cancel">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة سجل المشتريات -->
+    <div class="modal-overlay" id="modalHistory" role="dialog" aria-modal="true" aria-labelledby="titleHistory">
+        <div class="modal-content">
+            <div class="modal-title" id="titleHistory"><span data-i18n="historyTitle">سجل مشتريات:</span> <span id="historyCustomerName" style="color: var(--primary-dark);"></span></div>
+            <ul class="history-list" id="historyList"></ul>
+            <div class="modal-btns" style="margin-top: 20px;">
+                <button type="button" class="modal-btn modal-cancel" data-close="modalHistory" data-i18n="close">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة الرسالة الجماعية -->
+    <div class="modal-overlay" id="modalBulk" role="dialog" aria-modal="true" aria-labelledby="titleBulk">
+        <div class="modal-content">
+            <div class="modal-title" id="titleBulk" data-i18n="bulkTitle">رسالة جماعية 📣</div>
+            <p style="margin-bottom: 16px; font-weight: 700; color: var(--text-muted); font-size: 14px;" data-i18n="bulkHint">اكتب الرسالة مرة واحدة، ثم أرسلها لكل عميل من زر الإرسال — أو انسخ كل الأرقام لقائمة بث في واتساب.</p>
+            <label class="modal-field-label" for="bulkMessage" data-i18n="bulkMessageLabel">نص الرسالة:</label>
+            <textarea id="bulkMessage" class="modal-input bulk-textarea" placeholder="اكتب رسالة التحديث هنا..." data-i18n-placeholder="bulkMessagePh" rows="4"></textarea>
+            <p style="font-size: 13px; color: var(--text-muted); font-weight: 700; margin-bottom: 14px;">💡 <span data-i18n="bulkNameHint">اكتب {name} للاسم و{code} للكود، وسيُستبدلان لكل عميل.</span></p>
+            <div class="modal-btns">
+                <button type="button" class="modal-btn modal-confirm" id="btnCopyNumbers" data-i18n="copyNumbers">نسخ الأرقام</button>
+                <button type="button" class="modal-btn modal-cancel" data-close="modalBulk" data-i18n="close">إغلاق</button>
+            </div>
+            <p style="font-size: 13px; color: var(--text-muted); font-weight: 700; margin-top: 16px; margin-bottom: 6px;" data-i18n="bulkBroadcastTip">للإرسال مرة واحدة للكل: في واتساب أنشئ قائمة بث وأضف الأرقام المنسوخة — تصل الرسالة فقط لمن حفظ رقم المتجر.</p>
+            <div class="bulk-count" id="bulkCount"></div>
+            <ul class="bulk-list" id="bulkList"></ul>
+        </div>
+    </div>
+
+    <!-- نافذة استعادة نسخة احتياطية -->
+    <div class="modal-overlay" id="modalRestore" role="dialog" aria-modal="true" aria-labelledby="titleRestore">
+        <div class="modal-content">
+            <div class="modal-title" id="titleRestore" data-i18n="restoreTitle">استعادة نسخة احتياطية</div>
+            <div id="autoBackupBox"></div>
+            <p class="restore-hint" data-i18n="restoreHint">اختاري ملف النسخة الاحتياطية، أو الصقي نص الملف هنا.</p>
+            <label for="importFile" class="modal-btn modal-confirm restore-pick">📁 <span data-i18n="restorePickFile">اختيار ملف النسخة</span></label>
+            <textarea id="restoreText" class="modal-input bulk-textarea restore-textarea" placeholder="الصقي نص ملف النسخة هنا..." data-i18n-placeholder="restorePastePh" rows="4"></textarea>
+            <div class="modal-btns">
+                <button type="button" class="modal-btn modal-confirm" id="btnRestoreFromText" data-i18n="restoreFromText">استعادة من النص</button>
+                <button type="button" class="modal-btn modal-cancel" data-close="modalRestore" data-i18n="cancel">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تأكيد مخصصة -->
+    <div class="modal-overlay" id="modalConfirm" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <div class="modal-content">
+            <div class="modal-title" id="confirmTitle" data-i18n="confirmTitle">تأكيد</div>
+            <p id="confirmMessage" style="margin-bottom: 20px; font-weight: 700; color: var(--text-muted);"></p>
+            <div class="modal-btns">
+                <button type="button" class="modal-btn modal-confirm" id="confirmBtnYes" data-i18n="confirm">تأكيد</button>
+                <button type="button" class="modal-btn modal-cancel" data-close="modalConfirm" data-i18n="cancel">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalHelp" role="dialog" aria-modal="true" aria-labelledby="titleHelp">
+        <div class="modal-content">
+            <div class="modal-title" id="titleHelp" data-i18n="helpTitle">تعليمات الاستخدام ؟</div>
+            <ol class="help-steps">
+                <li><span class="help-ico" aria-hidden="true">🎁</span><span data-i18n="helpStep1">أضف عميل جديد من زر «إضافة عميل جديد» — كل عميل ياخد كود تلقائي.</span></li>
+                <li><span class="help-ico" aria-hidden="true">🛒</span><span data-i18n="helpStep2">سجّل كل عملية شراء من زر «إضافة مشتريات» في كارت العميل.</span></li>
+                <li><span class="help-ico" aria-hidden="true">🎯</span><span data-i18n="helpStep3">لما إجمالي مشتريات العميل يوصل للهدف (1000 ج.م افتراضيًا) يستحق هدية — ويمكن تغيير الهدف من زر ⚙️.</span></li>
+                <li><span class="help-ico" aria-hidden="true">🎉</span><span data-i18n="helpStep4">عند استلام الهدية اضغط «استلام الهدية» فيتخصم الهدف من الرصيد وتبدأ دورة جديدة.</span></li>
+                <li><span class="help-ico" aria-hidden="true">💾</span><span data-i18n="helpStep5">احفظ نسخة أمان من البيانات من زر «نسخة أمان» أو صدّرها ملف إكسيل.</span></li>
+                <li><span class="help-ico" aria-hidden="true">📣</span><span data-i18n="helpStep6">ابعت العروض لكل العملاء من «رسالة جماعية» (أو قائمة بث واتساب).</span></li>
+            </ol>
+            <div class="modal-btns">
+                <button type="button" class="modal-btn modal-confirm" data-close="modalHelp" data-i18n="gotIt">فهمت</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalSales" role="dialog" aria-modal="true" aria-labelledby="titleSales">
+        <div class="modal-content">
+            <div class="modal-title" id="titleSales" data-i18n="salesTitle">مبيعات اليوم 📊</div>
+            <label class="modal-field-label" for="salesDate" data-i18n="salesDateLabel">التاريخ:</label>
+            <div class="sales-date-row">
+                <input type="date" id="salesDate" class="modal-input sales-date-input">
+                <button type="button" class="sales-today-btn" id="btnSalesToday" data-i18n="salesTodayBtn">اليوم</button>
+            </div>
+            <div class="sales-summary" id="salesSummary"></div>
+            <ul class="sales-list" id="salesList"></ul>
+            <div class="modal-btns">
+                <button type="button" class="modal-btn modal-confirm" data-close="modalSales" data-i18n="close">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
