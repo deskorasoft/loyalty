@@ -312,7 +312,7 @@ function closeModal(id) {
 // الكيبورد: نقيس المساحة المرئية فعليًا حتى لا تختفي النافذة خلفه
 if (window.visualViewport) {
     const vv = window.visualViewport, root = document.documentElement.style;
-    const fit = () => { root.setProperty('--vvh', vv.height + 'px'); root.setProperty('--vvt', vv.offsetTop + 'px'); };
+    const fit = () => { root.setProperty('--vvh', vv.height + 'px'); root.setProperty('--vvt', vv.offsetTop + 'px'); document.documentElement.classList.toggle('kb-open', window.innerHeight - vv.height > 120); };
     vv.addEventListener('resize', fit);
     vv.addEventListener('scroll', fit);
     fit();
