@@ -96,7 +96,7 @@ const STRINGS = {
         autoNone: 'لا توجد نسخة تلقائية بعد — تُحفظ تلقائيًا مرة يوميًا.', fileLinkBtn: 'ربط ملف للنسخة الأسبوعية', fileLinkedMsg: 'مربوط بملف يُستبدل كل أسبوع — آخر حفظ: {x}',
         fileNever: 'لم يُحفظ بعد', fileNoApi: 'الربط بملف متاح على كمبيوتر Chrome أو Edge فقط.', toastFileLinked: 'تم ربط الملف وحفظ أول نسخة',
         toastBackupAllow: 'موعد النسخة الأسبوعية — اسمح بالحفظ في الملف المربوط.', allow: 'سماح', toastAutoBackupDone: 'تم تحديث ملف النسخة الاحتياطية',
-        shareNow: 'مشاركة الآن', installMsg: 'ثبّت التطبيق على موبايلك', installIos: 'لتثبيت التطبيق: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»', installBtn: 'تثبيت', toastShared: 'تمت مشاركة النسخة'
+        shareNow: 'مشاركة الآن', installMsg: 'ثبّت التطبيق على موبايلك', giftBarTitle: '🎁 استحقوا الهدية ({x}) — اضغط على الاسم', installIos: 'لتثبيت التطبيق: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»', installBtn: 'تثبيت', toastShared: 'تمت مشاركة النسخة'
     },
     en: {
         appName: 'Customer Loyalty System', subtitle: 'Loyalty & Rewards Program',
@@ -175,7 +175,7 @@ const STRINGS = {
         autoNone: 'No automatic copy yet — saved automatically once a day.', fileLinkBtn: 'Link a file for weekly backup', fileLinkedMsg: 'Linked to a file replaced weekly — last saved: {x}',
         fileNever: 'not saved yet', fileNoApi: 'Linking a file works on desktop Chrome or Edge only.', toastFileLinked: 'File linked and first backup saved',
         toastBackupAllow: 'Weekly backup is due — allow saving to the linked file.', allow: 'Allow', toastAutoBackupDone: 'Backup file updated',
-        shareNow: 'Share now', installMsg: 'Install the app on your phone', installIos: 'To install: tap the Share button, then "Add to Home Screen"', installBtn: 'Install', toastShared: 'Backup shared'
+        shareNow: 'Share now', installMsg: 'Install the app on your phone', giftBarTitle: '🎁 Earned a gift ({x}) — tap a name', installIos: 'To install: tap the Share button, then "Add to Home Screen"', installBtn: 'Install', toastShared: 'Backup shared'
     }
 };
 
@@ -309,6 +309,17 @@ function closeModal(id) {
     $(id).classList.remove('active');
     if (lastFocusedElement && lastFocusedElement.focus) lastFocusedElement.focus();
 }
+// الكيبورد: نقيس المساحة المرئية فعليًا حتى لا تختفي النافذة خلفه
+if (window.visualViewport) {
+    const vv = window.visualViewport, root = document.documentElement.style;
+    const fit = () => { root.setProperty('--vvh', vv.height + 'px'); root.setProperty('--vvt', vv.offsetTop + 'px'); };
+    vv.addEventListener('resize', fit);
+    vv.addEventListener('scroll', fit);
+    fit();
+}
+document.addEventListener('focusin', (e) => {
+    if (e.target.closest('.modal-content') && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) setTimeout(() => e.target.scrollIntoView({ block: 'center' }), 300);
+});
 // إغلاق بالضغط على الخلفية + زر Escape
 document.querySelectorAll('.modal-overlay').forEach((overlay) => {
     overlay.addEventListener('click', (e) => {
@@ -535,8 +546,28 @@ function renderStats() {
 }
 
 /* ---------- عرض العملاء ---------- */
+function renderGiftBar() {
+    const bar = $('giftBar');
+    const target = storeData.settings.target;
+    const winners = storeData.customers.filter((c) => (Number(c.total) || 0) >= target);
+    bar.hidden = !winners.length;
+    if (!winners.length) return;
+    bar.innerHTML = '<div class="gift-bar-title">' + escapeHtml(t('giftBarTitle', { x: winners.length })) + '</div><div class="gift-chips">' +
+        winners.map((c) => '<button type="button" class="gift-chip" data-code="' + c.code + '">' + escapeHtml(c.name) + '</button>').join('') + '</div>';
+}
+$('giftBar').addEventListener('click', (e) => {
+    const chip = e.target.closest('.gift-chip');
+    if (!chip) return;
+    if ($('searchInput').value) { $('searchInput').value = ''; renderCustomers(); } // الكارت قد يكون مخفيًا بالبحث
+    const card = $('cust-' + chip.dataset.code);
+    if (!card) return;
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    card.classList.remove('flash'); void card.offsetWidth; card.classList.add('flash');
+});
+
 function renderCustomers() {
     renderStats();
+    renderGiftBar();
     const list = $('customersList');
     const searchQuery = normText($('searchInput').value).trim();
     const searchDigits = searchQuery.replace(/\D/g, '');
@@ -573,6 +604,7 @@ function renderCustomers() {
 
         const card = document.createElement('div');
         card.className = 'customer-card' + (isAchieved ? ' achieved-card' : '');
+        card.id = 'cust-' + customer.code;
         card.innerHTML =
             '<div class="customer-header">' +
                 '<div class="customer-info">' +

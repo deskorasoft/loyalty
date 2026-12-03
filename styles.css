@@ -435,14 +435,14 @@ img { max-width: 100%; }
 
 /* ================= النوافذ المنبثقة ================= */
 .modal-overlay {
-    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); display: none;
+    position: fixed; top: var(--vvt, 0px); left: 0; right: 0; height: var(--vvh, 100%); background: rgba(15, 23, 42, 0.65); display: none;
     justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(5px); padding: 16px;
 }
 .modal-overlay.active { display: flex; }
 .modal-content {
     background: var(--card-bg); padding: 28px 22px calc(24px + env(safe-area-inset-bottom)); border-radius: 28px;
     width: 100%; max-width: 400px; box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25); text-align: center;
-    animation: modalIn 0.3s ease; max-height: 90vh; max-height: 90dvh; overflow-y: auto;
+    animation: modalIn 0.3s ease; max-height: 90vh; max-height: calc(var(--vvh, 100dvh) - 32px); overflow-y: auto;
 }
 @keyframes modalIn { from { transform: translateY(20px) scale(0.96); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
 
@@ -529,3 +529,13 @@ img { max-width: 100%; }
 }
 .update-banner button:hover { background: var(--primary-dark); transform: scale(1.05); }
 .update-banner button:active { transform: scale(0.95); }
+
+/* ================= المستحقون للهدية ================= */
+.gift-bar { margin: 14px 0; padding: 12px 14px; border-radius: 18px; background: rgba(212, 175, 55, 0.15); border: 2px solid rgba(212, 175, 55, 0.5); }
+.gift-bar-title { font-weight: 900; font-size: 14px; color: var(--text-main); margin-bottom: 10px; }
+.gift-chips { display: flex; flex-wrap: wrap; gap: 8px; max-height: 128px; overflow-y: auto; }
+.gift-chip { border: none; border-radius: 999px; padding: 8px 14px; font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; background: var(--card-bg); color: var(--text-main); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); }
+.gift-chip:active { transform: scale(0.96); }
+.customer-card.flash { animation: cardFlash 1.6s ease; }
+@keyframes cardFlash { 0%, 60% { box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.9); } 100% { box-shadow: none; } }
+[hidden] { display: none !important; }
