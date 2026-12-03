@@ -80,8 +80,12 @@ const STRINGS = {
         helpStep2: 'سجّل كل عملية شراء من زر «إضافة مشتريات» في كارت العميل.',
         helpStep3: 'عندما يصل إجمالي مشتريات العميل إلى الهدف (1000 ج.م افتراضيًا) يستحق هدية — ويمكن تغيير الهدف من زر ⚙️.',
         helpStep4: 'عند استلام الهدية اضغط «استلام الهدية» ليُخصم الهدف من الرصيد وتبدأ دورة جديدة.',
-        helpStep5: 'احفظ نسخة أمان من البيانات من زر «نسخة أمان» أو صدّرها ملف إكسيل.',
+        helpStep5: 'احفظ نسخة أمان من البيانات من زر «نسخة أمان» أو صدّرها ملف إكسيل. تُحفظ باسم Loyalty_Backup.json — اختر «استبدال» عند الحفظ ليحلّ محل النسخة القديمة.',
         helpStep6: 'أرسل العروض لكل العملاء من «رسالة جماعية» (أو قائمة بث واتساب).',
+        helpStep7: 'افتح «السجل» لرؤية مشتريات العميل وإلغاء أي عملية شراء خاطئة، ومن ✏️ عدّل بيانات العميل، ومن 🗑️ احذفه (ولو حذفته بالخطأ اضغط «تراجع»).',
+        helpStep8: 'من «المبيعات» اعرض مبيعات أي يوم، ومن خانة البحث ابحث بالاسم أو الكود أو رقم التليفون ورتّب القائمة.',
+        helpStep9: 'البيانات محفوظة على هذا الجهاز فقط — لو مُسحت بيانات المتصفح أو حُذف التطبيق تضيع. احفظ نسخة أمان كل أسبوع، وعند الحاجة استخدم «استرجاع».',
+        helpStep10: 'ثبّت التطبيق على موبايلك: على أندرويد اضغط «تثبيت» في الإشعار، وعلى الآيفون اضغط المشاركة ثم «إضافة إلى الشاشة الرئيسية». ويمكن تغيير اللغة والوضع الداكن من أعلى الصفحة.',
         btnSales: 'المبيعات', salesTitle: 'مبيعات اليوم 📊',
         salesDateLabel: 'التاريخ:', salesTodayBtn: 'اليوم',
         salesDayTotal: 'مبيعات هذا اليوم', salesOps: '{x} عمليات شراء',
@@ -155,8 +159,12 @@ const STRINGS = {
         helpStep2: 'Record each purchase with "Add Purchase" on the customer\'s card.',
         helpStep3: 'When a customer\'s total reaches the target (1000 EGP by default) they earn a gift — change the target from ⚙️.',
         helpStep4: 'When the gift is given, tap "Redeem Gift" — the target is deducted and a new cycle starts.',
-        helpStep5: 'Back up your data with "Backup" or export it to an Excel file.',
+        helpStep5: 'Back up your data with "Backup" or export it to an Excel file. It is saved as Loyalty_Backup.json — choose \"Replace\" when saving so it replaces the old copy.',
         helpStep6: 'Send your offers to all customers from "Bulk Message" (or a WhatsApp Broadcast list).',
+        helpStep7: 'Open "History" to see a customer\'s purchases and cancel a wrong one; use ✏️ to edit a customer and 🗑️ to delete (tap "Undo" if you delete by mistake).',
+        helpStep8: 'Use "Sales" to see any day\'s sales, and the search box to find a customer by name, code or phone and sort the list.',
+        helpStep9: 'Your data is stored on this device only — clearing browser data or removing the app erases it. Save a backup every week and use "Restore" when needed.',
+        helpStep10: 'Install the app on your phone: on Android tap "Install" in the notification; on iPhone tap Share, then "Add to Home Screen". You can switch language and dark mode from the top of the page.',
         btnSales: 'Sales', salesTitle: 'Today\'s Sales 📊',
         salesDateLabel: 'Date:', salesTodayBtn: 'Today',
         salesDayTotal: 'Sales this day', salesOps: '{x} purchases',
@@ -886,7 +894,7 @@ function confirmSettings() {
 /* ---------- النسخ والتصدير ---------- */
 function exportData() {
     downloadFile(
-        'Loyalty_Backup_' + fileDate() + '.json',
+        'Loyalty_Backup.json',
         JSON.stringify(backupPayload(), null, 2),
         'application/json'
     );
