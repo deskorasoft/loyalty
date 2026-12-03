@@ -1,7 +1,7 @@
 'use strict';
 
 /* رقم الإصدار — غيّره مع كل تحديث للصفحة */
-const APP_VERSION = '1.32';
+const APP_VERSION = '1.33';
 const STORAGE_KEY = 'loyaltyData';
 const LEGACY_STORAGE_KEY = 'dodoLoyaltyData'; // مفتاح الاسم القديم — تُنقل منه البيانات مرة واحدة
 
@@ -92,7 +92,7 @@ const STRINGS = {
         autoNone: 'لا توجد نسخة تلقائية بعد — تُحفظ تلقائيًا مرة يوميًا.', fileLinkBtn: 'ربط ملف للنسخة الأسبوعية', fileLinkedMsg: 'مربوط بملف يُستبدل كل أسبوع — آخر حفظ: {x}',
         fileNever: 'لم يُحفظ بعد', fileNoApi: 'الربط بملف متاح على كمبيوتر Chrome أو Edge فقط.', toastFileLinked: 'تم ربط الملف وحفظ أول نسخة',
         toastBackupAllow: 'موعد النسخة الأسبوعية — اسمح بالحفظ في الملف المربوط.', allow: 'سماح', toastAutoBackupDone: 'تم تحديث ملف النسخة الاحتياطية',
-        shareNow: 'مشاركة الآن', toastShared: 'تمت مشاركة النسخة'
+        shareNow: 'مشاركة الآن', installMsg: 'ثبّت التطبيق على موبايلك', installIos: 'لتثبيت التطبيق: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»', installBtn: 'تثبيت', toastShared: 'تمت مشاركة النسخة'
     },
     en: {
         appName: 'Customer Loyalty System', subtitle: 'Loyalty & Rewards Program',
@@ -167,7 +167,7 @@ const STRINGS = {
         autoNone: 'No automatic copy yet — saved automatically once a day.', fileLinkBtn: 'Link a file for weekly backup', fileLinkedMsg: 'Linked to a file replaced weekly — last saved: {x}',
         fileNever: 'not saved yet', fileNoApi: 'Linking a file works on desktop Chrome or Edge only.', toastFileLinked: 'File linked and first backup saved',
         toastBackupAllow: 'Weekly backup is due — allow saving to the linked file.', allow: 'Allow', toastAutoBackupDone: 'Backup file updated',
-        shareNow: 'Share now', toastShared: 'Backup shared'
+        shareNow: 'Share now', installMsg: 'Install the app on your phone', installIos: 'To install: tap the Share button, then "Add to Home Screen"', installBtn: 'Install', toastShared: 'Backup shared'
     }
 };
 
@@ -247,7 +247,7 @@ function downloadFile(filename, content, mime) {
 }
 
 /* ---------- التنبيهات ---------- */
-function showToast(message, type = 'success', action) {
+function showToast(message, type = 'success', action, sticky) {
     const container = $('toastContainer');
     const toast = document.createElement('div');
     toast.className = 'toast ' + type;
@@ -264,8 +264,14 @@ function showToast(message, type = 'success', action) {
         btn.addEventListener('click', () => { action.fn(); toast.remove(); });
         toast.append(btn);
     }
+    if (sticky) {
+        const x = document.createElement('button');
+        x.type = 'button'; x.className = 'toast-action'; x.textContent = '✕';
+        x.addEventListener('click', () => toast.remove());
+        toast.append(x);
+    }
     container.appendChild(toast);
-    setTimeout(() => {
+    if (!sticky) setTimeout(() => {
         toast.style.opacity = '0';
         setTimeout(() => toast.remove(), 300);
     }, action ? 7000 : 3000);
@@ -1368,19 +1374,19 @@ async function renderAutoBox() {
 const isTouchDevice = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
 function canShareFiles() {
     try {
-        const f = new File(['{}'], 'Loyalty_Backup.json', { type: 'application/json' });
+        const f = new File(['{}'], 'Loyalty_Backup.json', { type: 'text/plain' });
         return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [f] }));
     } catch (err) { return false; }
 }
 async function shareBackup() {
     if (!canShareFiles()) return exportData(); // لا يدعم المشاركة: تنزيل عادي
     try {
-        const file = new File([JSON.stringify(backupPayload(), null, 2)], 'Loyalty_Backup.json', { type: 'application/json' });
+        const file = new File([JSON.stringify(backupPayload(), null, 2)], 'Loyalty_Backup.json', { type: 'text/plain' });
         await navigator.share({ files: [file], title: t('appName') });
         try { localStorage.setItem('loyaltyLastBackup', String(Date.now())); } catch (err) { /* تجاهل */ }
         showToast(t('toastShared'));
     } catch (err) {
-        if (!err || err.name !== 'AbortError') showToast(t('toastSaveErr'), 'error');
+        if (!err || err.name !== 'AbortError') exportData();
     }
 }
 function runAutoBackups() { autoLocalBackup().then(() => autoFileBackup(false)); }
@@ -1395,3 +1401,14 @@ try {
     }
 } catch (err) { /* تجاهل */ }
 
+
+/* إشعار تثبيت التطبيق: يظهر عند الفتح ويبقى حتى التثبيت أو الإغلاق */
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    showToast(t('installMsg'), 'success', { label: t('installBtn'), fn: () => e.prompt() }, true);
+});
+
+/* آيفون: لا يوجد حدث تثبيت، فنعرض الخطوات يدويًا (إلا لو التطبيق مثبّت) */
+if ((/iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) && !navigator.standalone) {
+    setTimeout(() => showToast(t('installIos'), 'success', null, true), 2000);
+}

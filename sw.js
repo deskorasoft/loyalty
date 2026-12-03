@@ -1,4 +1,4 @@
-const CACHE = 'loyalty-v1.32'; // غيّره مع كل نشر (مع APP_VERSION في index.html)
+const CACHE = 'loyalty-v1.33'; // غيّره مع كل نشر (مع APP_VERSION في index.html)
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png',
     './app.js', './styles.css', './mascot.png', './cairo-arabic.woff2', './cairo-latin.woff2'];
 const TIMEOUT = 4000; // نت ضعيف: بعد 4 ثواني نعرض آخر نسخة محفوظة

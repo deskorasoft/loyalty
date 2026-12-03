@@ -529,4 +529,3 @@ img { max-width: 100%; }
 }
 .update-banner button:hover { background: var(--primary-dark); transform: scale(1.05); }
 .update-banner button:active { transform: scale(0.95); }
-
